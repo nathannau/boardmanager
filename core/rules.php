@@ -206,6 +206,14 @@ class rules
 	}
 
 	/**
+	* Inscriptions aux tables bloquées pour cette séance ? (les gestionnaires ne sont jamais bloqués)
+	*/
+	public function is_locked(array $session)
+	{
+		return !empty($session['registration_locked']);
+	}
+
+	/**
 	* Inscrit tardif (affiché en rouge) : moins de LIMIT_DAYS jours avant la séance
 	*/
 	public function is_late(array $player, array $session)

@@ -184,6 +184,10 @@ class actions
 				}
 				if (!$confirm)
 				{
+					if (!$actor->manager && $this->rules->is_locked($state['session']))
+					{
+						throw new action_exception('BM2_ERROR_LOCKED');
+					}
 					if (!$actor->manager && !$this->rules->can_register_on_tables($state, $user_id))
 					{
 						throw new action_exception('BM2_ERROR_LIMIT_DAYS');

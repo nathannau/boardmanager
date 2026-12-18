@@ -113,6 +113,9 @@ class main
 			$this->error('BM2_ERROR_PAST');
 		}
 		$date = $this->request->variable('session_date', $session ? $this->rules->format_date($session['session_date']) : '');
+		$locked = $this->request->is_set_post('submit')
+			? $this->request->variable('registration_locked', 0) === 1
+			: ($session && $this->rules->is_locked($session));
 		$errors = array();
 
 		if ($this->request->is_set_post('submit'))
@@ -130,17 +133,23 @@ class main
 			{
 				$this->begin();
 				$session = $this->store->get_session_by_topic($topic['topic_id']);
+				$was_locked = $session && $this->rules->is_locked($session);
 				if ($session)
 				{
 					$this->store->update_session_date($session['session_id'], $timestamp);
+					$this->store->update_session_lock($session['session_id'], $locked);
 				}
 				else
 				{
-					$this->store->create_session($topic['topic_id'], $timestamp, $this->user_id());
+					$this->store->create_session($topic['topic_id'], $timestamp, $this->user_id(), 'v2', null, $locked);
 				}
 				$this->commit();
 
 				$this->reply($topic['topic_id'], $this->language->lang('BM2_AUTO_CONFIGURE', $this->renderer->format_session_date($timestamp)));
+				if ($locked !== $was_locked)
+				{
+					$this->reply($topic['topic_id'], $this->language->lang($locked ? 'BM2_AUTO_LOCK' : 'BM2_AUTO_UNLOCK'));
+				}
 				$session = $this->store->get_session_by_topic($topic['topic_id']);
 				$this->done($session['session_id'], $this->back_url);
 			}
@@ -150,6 +159,7 @@ class main
 		$this->template->assign_vars(array(
 			'BM2_ERRORS'		=> $errors,
 			'BM2_SESSION_DATE'	=> $date,
+			'BM2_REGISTRATION_LOCKED'	=> $locked,
 			'U_BM2_BACK'		=> $this->back_url,
 		));
 		return $this->helper->render('@nathannau_boardmanager2/configure.html', $this->language->lang('BM2_CONFIGURE_TITLE'));

@@ -93,6 +93,10 @@ class discord_panel
 		else
 		{
 			$description[] = $this->language->lang('BM2_DISCORD_HOWTO');
+			if ($this->rules->is_locked($session))
+			{
+				$description[] = '**' . $this->language->lang('BM2_DISCORD_LOCKED') . '**';
+			}
 			$description[] = self::plain($this->language->lang('BM2_REMAINING_MIN', $min)) . ' · ' . self::plain($this->language->lang('BM2_REMAINING_MAX', $max));
 		}
 

@@ -154,13 +154,15 @@ class renderer
 		$state = $this->rules->load($session);
 		$session_id = (int) $session['session_id'];
 		$engaged = $logged && $this->rules->is_engaged($state, $user_id);
-		$can_add = $manager || ($logged && $this->rules->can_register_on_tables($state, $user_id));
+		$locked = $this->rules->is_locked($session);
+		$can_add = $manager || ($logged && !$locked && $this->rules->can_register_on_tables($state, $user_id));
 		$users = $this->load_users($state);
 
 		$no_table_players = $state['players'][0];
 		$data = array(
 			'CONFIGURED'		=> true,
 			'DATE'				=> $this->format_session_date($session['session_date']),
+			'LOCKED'			=> $locked,
 			'NO_TABLE'			=> array(
 				'COUNT'			=> $this->language->lang('BM2_NB_PLAYERS', $this->rules->count_players($no_table_players)),
 				'U_REGISTER'	=> ($logged && !$engaged && !$this->rules->find_user($no_table_players, $user_id))

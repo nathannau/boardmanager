@@ -5,6 +5,8 @@
 		{% if BM2.U_CONFIGURE %}{% include '@nathannau_boardmanager2/session_action.html' with {'url': BM2.U_CONFIGURE, 'icon': 'fa-calendar', 'label': lang('BM2_CHANGE_DATE')} %}{% endif %}
 	</div>
 
+	{% if BM2.LOCKED %}<div class="bm2-locked"><i class="icon fa-lock fa-fw" aria-hidden="true"></i> {{ lang('BM2_LOCKED_NOTICE') }}</div>{% endif %}
+
 	{% for table in BM2.TABLES %}
 	<div class="bm2-table">
 		<div class="bm2-table-title">

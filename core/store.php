@@ -69,7 +69,7 @@ class store
 	*
 	* @return int session_id
 	*/
-	public function create_session($topic_id, $session_date, $created_by, $source = 'v2', $created_time = null)
+	public function create_session($topic_id, $session_date, $created_by, $source = 'v2', $created_time = null, $locked = false)
 	{
 		$data = array(
 			'topic_id'		=> (int) $topic_id,
@@ -77,6 +77,7 @@ class store
 			'created_by'	=> (int) $created_by,
 			'created_time'	=> $created_time === null ? time() : (int) $created_time,
 			'source'		=> $source,
+			'registration_locked'	=> $locked ? 1 : 0,
 		);
 		$this->db->sql_query('INSERT INTO ' . $this->sessions_table . ' ' . $this->db->sql_build_array('INSERT', $data));
 		$session_id = (int) $this->db->sql_nextid();
@@ -88,6 +89,13 @@ class store
 	{
 		$this->db->sql_query('UPDATE ' . $this->sessions_table . '
 			SET session_date = ' . (int) $session_date . '
+			WHERE session_id = ' . (int) $session_id);
+	}
+
+	public function update_session_lock($session_id, $locked)
+	{
+		$this->db->sql_query('UPDATE ' . $this->sessions_table . '
+			SET registration_locked = ' . ($locked ? 1 : 0) . '
 			WHERE session_id = ' . (int) $session_id);
 	}
 
