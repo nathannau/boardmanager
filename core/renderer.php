@@ -155,7 +155,7 @@ class renderer
 		$session_id = (int) $session['session_id'];
 		$engaged = $logged && $this->rules->is_engaged($state, $user_id);
 		$locked = $this->rules->is_locked($session);
-		$can_add = $manager || ($logged && !$locked && $this->rules->can_register_on_tables($state, $user_id));
+		$can_add = !$locked && ($manager || ($logged && $this->rules->can_register_on_tables($state, $user_id)));
 		$users = $this->load_users($state);
 
 		$no_table_players = $state['players'][0];

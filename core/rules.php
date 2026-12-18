@@ -206,7 +206,8 @@ class rules
 	}
 
 	/**
-	* Inscriptions aux tables bloquées pour cette séance ? (les gestionnaires ne sont jamais bloqués)
+	* Inscriptions aux tables bloquées pour cette séance ? (vaut pour tous, gestionnaires compris ;
+	* « ajouter un joueur » reste possible)
 	*/
 	public function is_locked(array $session)
 	{

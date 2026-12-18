@@ -184,7 +184,7 @@ class actions
 				}
 				if (!$confirm)
 				{
-					if (!$actor->manager && $this->rules->is_locked($state['session']))
+					if ($this->rules->is_locked($state['session']))
 					{
 						throw new action_exception('BM2_ERROR_LOCKED');
 					}
